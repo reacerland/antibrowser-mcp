@@ -145,7 +145,10 @@ COLLECT_NODES_JS = r"""
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT, {
     acceptNode(el) {
       const role = roleOf(el);
-      if (!role || !INTERESTING.has(role)) return NodeFilter.FILTER_REJECT;
+      // SKIP (not REJECT) so we still descend into the subtree of role-less
+      // containers like <ul>/<div>.
+      if (!role || !INTERESTING.has(role)) return NodeFilter.FILTER_SKIP;
+      // Hidden elements reject their whole subtree.
       return isVisible(el) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
@@ -170,3 +173,13 @@ COLLECT_NODES_JS = r"""
   return out;
 }
 """
+
+
+async def capture_from_page(page) -> tuple[str, dict[int, dict]]:
+    """Run JS on the page, build index, return (text, idx_map).
+
+    Side effect on the page: interactive elements get a `data-ab-idx`
+    attribute assigned. Calling this again resets previous assignments.
+    """
+    raw = await page.evaluate(COLLECT_NODES_JS)
+    return build_index(raw)
