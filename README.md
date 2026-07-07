@@ -60,6 +60,36 @@ Add to `claude_desktop_config.json`:
 
 Claude will call `navigate`, then `snapshot`, then `get_text(1)` (or whichever index the heading got) and reply.
 
+## Manual login CLI
+
+Before letting the LLM drive the browser, you usually need to log in to sites once. The `antibrowser open` command launches cloakbrowser in headed mode against the same profile the MCP server uses.
+
+```bash
+uv run antibrowser open https://github.com https://mail.google.com
+```
+
+A browser window opens. Log in to each site. When done, return to the terminal and press Enter — the browser closes and cookies/localStorage are persisted to your profile at `~/.antibrowser/data-dir` (or `$ANTIBROWSER_DATA_DIR`).
+
+Now when the LLM (via the MCP server) calls `navigate https://github.com`, the session is already authenticated.
+
+### Profile is locked
+
+If you see:
+
+```
+Error: profile at ... is locked. Is the antibrowser MCP server or another 'antibrowser open' running? Close it first.
+```
+
+it means another process is using the profile. Chromium only allows one process per profile directory. Stop the MCP server (or close the other `antibrowser open` session) and retry.
+
+### Installed script
+
+After `uv sync`, the entry `antibrowser` is installed into the venv. On Windows call it directly:
+
+```powershell
+D:\path\to\anti-browser-mcp\.venv\Scripts\antibrowser.exe open https://github.com
+```
+
 ## Development
 
 ```bash
