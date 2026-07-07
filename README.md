@@ -7,7 +7,7 @@ A stdio MCP server built on [cloakbrowser](https://pypi.org/project/cloakbrowser
 - Persistent user profile at `$HOME/.antibrowser/data-dir` (cookies, localStorage, cache survive restarts).
 - Accessibility-tree snapshot: LLM receives an indexed text like `[1] button "Submit"` and calls `click(1)`.
 - Default headless; flip to headed at runtime via `set_headed(true)` for debugging — profile state survives.
-- 11 tools: `navigate`, `snapshot`, `click`, `fill`, `press`, `scroll`, `get_text`, `back`, `forward`, `set_headed`, `close`.
+- 12 tools: `navigate`, `snapshot`, `click`, `fill`, `press`, `scroll`, `get_text`, `back`, `forward`, `set_headed`, `set_humanize`, `close`.
 
 ## Installation
 
@@ -32,6 +32,7 @@ uv run python -c "import cloakbrowser; cloakbrowser.ensure_binary()"
 | `ANTIBROWSER_NAV_TIMEOUT_MS` | `30000` | Navigation timeout |
 | `ANTIBROWSER_LICENSE_KEY` | unset | cloakbrowser license key (if required by your plan) |
 | `ANTIBROWSER_PROXY` | unset | Proxy URL |
+| `ANTIBROWSER_HUMANIZE` | `0` | `1` enables cloakbrowser's human-like mouse/keyboard/scroll layer by default |
 
 ## Wiring into Claude Code
 
@@ -69,6 +70,12 @@ uv run antibrowser open https://github.com https://mail.google.com
 ```
 
 A browser window opens. Log in to each site. When done, return to the terminal and press Enter — the browser closes and cookies/localStorage are persisted to your profile at `~/.antibrowser/data-dir` (or `$ANTIBROWSER_DATA_DIR`).
+
+Pass `--humanize` to enable cloakbrowser's human-like input layer (slower, randomized mouse/keyboard) — useful for sites with strict bot detection:
+
+```bash
+uv run antibrowser open --humanize https://github.com
+```
 
 Now when the LLM (via the MCP server) calls `navigate https://github.com`, the session is already authenticated.
 
