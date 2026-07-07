@@ -4,7 +4,7 @@ Lifecycle:
 - UNINITIALIZED → LAUNCHING → READY → CLOSED
 - get_page() triggers lazy launch.
 - close() tears down context + playwright (cloakbrowser patches close).
-- restart(headless=) closes and relaunches against same data_dir.
+- restart(headless=, humanize=) closes and relaunches against same data_dir.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ class BrowserState:
     context: Any = None
     page: Any = None
     headless: bool = True
+    humanize: bool = False
     snapshot_url: str | None = None
     index_map: dict[int, dict] = field(default_factory=dict)
 
@@ -28,8 +29,8 @@ class BrowserState:
 _state: BrowserState | None = None
 
 
-def _new_state(headless: bool) -> BrowserState:
-    return BrowserState(headless=headless)
+def _new_state(headless: bool, humanize: bool = False) -> BrowserState:
+    return BrowserState(headless=headless, humanize=humanize)
 
 
 async def _launch(state: BrowserState) -> None:
@@ -38,6 +39,7 @@ async def _launch(state: BrowserState) -> None:
     context = await cloakbrowser.launch_persistent_context_async(
         user_data_dir=str(cfg.data_dir),
         headless=state.headless,
+        humanize=state.humanize,
         license_key=cfg.license_key,
         proxy=cfg.proxy,
     )
@@ -53,7 +55,7 @@ async def get_page() -> Any:
     global _state
     if _state is None or _state.page is None:
         cfg = load_config()
-        _state = _new_state(cfg.headless)
+        _state = _new_state(cfg.headless, cfg.humanize)
         await _launch(_state)
     return _state.page
 
@@ -88,11 +90,20 @@ async def close() -> None:
         pass
 
 
-async def restart(headless: bool) -> BrowserState:
-    """Close current context and relaunch. Profile persists."""
+async def restart(
+    headless: bool,
+    humanize: bool | None = None,
+) -> BrowserState:
+    """Close current context and relaunch. Profile persists.
+
+    If `humanize is None`, preserve the current state's humanize value
+    (so callers like set_headed don't accidentally reset humanize).
+    """
     global _state
+    prev_humanize = _state.humanize if _state is not None else False
     await close()
-    _state = _new_state(headless)
+    new_humanize = prev_humanize if humanize is None else humanize
+    _state = _new_state(headless, new_humanize)
     await _launch(_state)
     return _state
 
