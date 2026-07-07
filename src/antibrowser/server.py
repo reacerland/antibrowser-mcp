@@ -61,3 +61,7 @@ def main() -> None:
     """Stdio entry point used by main.py and the project script."""
     mcp = build_server()
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "antibrowser": {
+      "command": "D:\\workspace\\anti-browser-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "antibrowser.server"]
+    }
+  }
+}
