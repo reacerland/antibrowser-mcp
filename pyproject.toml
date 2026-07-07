@@ -1,0 +1,30 @@
+[project]
+name = "anti-browser-mcp"
+version = "0.1.0"
+description = "MCP server backed by cloakbrowser for LLM-driven web interaction via accessibility tree"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "cloakbrowser>=0.4.8",
+    "fastmcp>=3.4.3",
+]
+
+[project.scripts]
+anti-browser-mcp = "antibrowser.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/antibrowser"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

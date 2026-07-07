@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head><title>Form Page</title></head>
+<body>
+  <header><h1>Form Test</h1></header>
+  <main>
+    <form id="f" onsubmit="event.preventDefault()">
+      <label>Email <input type="email" name="email" placeholder="you@example.com"></label>
+      <label>Quantity
+        <select name="qty">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </label>
+      <label>Notes <textarea name="notes"></textarea></label>
+      <label><input type="checkbox" name="agree"> Agree</label>
+      <button type="submit">Submit</button>
+      <button type="reset">Reset</button>
+    </form>
+    <a href="links.html">Go to links page</a>
+  </main>
+</body>
+</html>

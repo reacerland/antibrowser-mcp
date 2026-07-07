@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><title>Long List</title></head>
+<body>
+<main>
+<h1>Items</h1>
+<ul></ul>
+<script>
+  const ul = document.querySelector('ul');
+  for (let i = 1; i <= 60; i++) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#item-' + i;
+    a.textContent = 'Item ' + i;
+    li.appendChild(a);
+    ul.appendChild(li);
+  }
+</script>
+</main>
+</body>
+</html>
