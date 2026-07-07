@@ -9,7 +9,7 @@ def test_defaults(monkeypatch):
     for k in [
         "ANTIBROWSER_DATA_DIR", "ANTIBROWSER_HEADLESS",
         "ANTIBROWSER_NAV_TIMEOUT_MS", "ANTIBROWSER_LICENSE_KEY",
-        "ANTIBROWSER_PROXY",
+        "ANTIBROWSER_PROXY", "ANTIBROWSER_HUMANIZE",
     ]:
         monkeypatch.delenv(k, raising=False)
     cfg = load_config()
@@ -17,6 +17,7 @@ def test_defaults(monkeypatch):
     assert cfg.nav_timeout_ms == 30000
     assert cfg.license_key is None
     assert cfg.proxy is None
+    assert cfg.humanize is False
     assert cfg.data_dir == Path.home() / ".antibrowser" / "data-dir"
 
 
@@ -52,3 +53,19 @@ def test_singleton_after_first_load(monkeypatch):
     first = load_config()
     second = load_config()
     assert first is second
+
+
+def test_humanize_default_false(monkeypatch):
+    import antibrowser.config as c
+    c._config = None
+    monkeypatch.delenv("ANTIBROWSER_HUMANIZE", raising=False)
+    cfg = load_config()
+    assert cfg.humanize is False
+
+
+def test_humanize_env_enables(monkeypatch):
+    import antibrowser.config as c
+    c._config = None
+    monkeypatch.setenv("ANTIBROWSER_HUMANIZE", "1")
+    cfg = load_config()
+    assert cfg.humanize is True

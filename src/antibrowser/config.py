@@ -13,6 +13,7 @@ class Config:
     nav_timeout_ms: int
     license_key: str | None
     proxy: str | None
+    humanize: bool = False
 
 
 _config: Config | None = None
@@ -33,6 +34,7 @@ def load_config() -> Config:
         nav_timeout_ms=int(os.environ.get("ANTIBROWSER_NAV_TIMEOUT_MS", "30000")),
         license_key=os.environ.get("ANTIBROWSER_LICENSE_KEY"),
         proxy=os.environ.get("ANTIBROWSER_PROXY"),
+        humanize=os.environ.get("ANTIBROWSER_HUMANIZE", "0") == "1",
     )
     _config = cfg
     return cfg
