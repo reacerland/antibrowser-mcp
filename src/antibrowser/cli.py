@@ -18,7 +18,7 @@ from playwright.async_api import TimeoutError as PWTimeoutError
 from .config import Config, load_config
 
 
-async def _launch_context(cfg: Config):
+async def _launch_context(cfg: Config, humanize: bool = False):
     """Launch headed persistent context against cfg.data_dir.
 
     Separated as a function so tests can monkeypatch if needed.
@@ -26,6 +26,7 @@ async def _launch_context(cfg: Config):
     return await cloakbrowser.launch_persistent_context_async(
         user_data_dir=str(cfg.data_dir),
         headless=False,
+        humanize=humanize,
         license_key=cfg.license_key,
         proxy=cfg.proxy,
     )
@@ -71,10 +72,11 @@ def _looks_like_license_or_binary(err: Exception) -> bool:
     ))
 
 
-async def open_command(urls: list[str]) -> int:
+async def open_command(urls: list[str], humanize: bool = False) -> int:
     """Launch headed browser, open URLs, wait for Enter, close. Return exit code."""
     cfg = load_config()
     print(f"Opening antibrowser profile at {cfg.data_dir}")
+    print(f"Humanize: {'on' if humanize else 'off'}")
     if urls:
         print("URLs:")
         for u in urls:
@@ -83,7 +85,7 @@ async def open_command(urls: list[str]) -> int:
         print("No URLs given; opening about:blank.")
 
     try:
-        context = await _launch_context(cfg)
+        context = await _launch_context(cfg, humanize=humanize)
     except PWError as e:
         if _looks_like_profile_locked(e):
             _print_stderr(
@@ -157,6 +159,11 @@ def _build_parser() -> argparse.ArgumentParser:
         nargs="*",
         help="URLs to open (each gets a new tab). Default: about:blank.",
     )
+    p_open.add_argument(
+        "--humanize",
+        action="store_true",
+        help="Enable cloakbrowser's human-like mouse/keyboard/scroll layer.",
+    )
     return parser
 
 
@@ -169,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "open":
-        return asyncio.run(open_command(args.urls))
+        return asyncio.run(open_command(args.urls, args.humanize))
 
     return 2
 
