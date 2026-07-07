@@ -50,6 +50,10 @@ def build_server() -> FastMCP:
     async def set_headed(headed: bool) -> dict:
         return await tools.set_headed(headed)
 
+    @mcp.tool(description="Restart the browser with humanize on (humanize=True) or off (humanize=False). Useful when a site's bot detection needs more human-like input. Profile state persists across restart.")
+    async def set_humanize(humanize: bool) -> dict:
+        return await tools.set_humanize(humanize)
+
     @mcp.tool(description="Close the browser. Next tool call lazy-launches again against the persistent profile.")
     async def close() -> dict:
         return await tools.close()

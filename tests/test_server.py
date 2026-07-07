@@ -10,7 +10,7 @@ async def test_build_server_registers_all_tools():
     names = {t.name for t in tools}
     expected = {
         "navigate", "snapshot", "click", "fill", "press", "scroll",
-        "get_text", "back", "forward", "set_headed", "close",
+        "get_text", "back", "forward", "set_headed", "set_humanize", "close",
     }
     assert expected.issubset(names), f"missing: {expected - names}"
-    assert len(names) == 11
+    assert len(names) == 12

@@ -231,8 +231,33 @@ async def set_headed(headed: bool) -> dict:
     Cookies/localStorage persist because profile_dir is reused.
     """
     try:
-        await browser_state.restart(headless=not headed)
-        return _ok(restarted=True, headless=not headed)
+        state = browser_state.get_state()
+        current_humanize = state.humanize if state is not None else False
+        new_state = await browser_state.restart(
+            headless=not headed,
+            humanize=current_humanize,
+        )
+        return _ok(restarted=True, headless=new_state.headless,
+                   humanize=new_state.humanize)
+    except Exception as e:
+        return _err("internal", f"{type(e).__name__}: {e}")
+
+
+async def set_humanize(humanize: bool) -> dict:
+    """Restart the browser with the new humanize setting.
+
+    Cookies/localStorage persist because profile_dir is reused.
+    Useful when a site's bot detection needs more human-like input.
+    """
+    try:
+        state = browser_state.get_state()
+        current_headless = state.headless if state is not None else True
+        new_state = await browser_state.restart(
+            headless=current_headless,
+            humanize=humanize,
+        )
+        return _ok(restarted=True, humanize=new_state.humanize,
+                   headless=new_state.headless)
     except Exception as e:
         return _err("internal", f"{type(e).__name__}: {e}")
 
