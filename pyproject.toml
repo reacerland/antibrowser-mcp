@@ -11,6 +11,7 @@ dependencies = [
 
 [project.scripts]
 anti-browser-mcp = "antibrowser.server:main"
+antibrowser = "antibrowser.cli:main"
 
 [dependency-groups]
 dev = [
